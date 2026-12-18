@@ -78,48 +78,73 @@ function elevation(i){
  }
  return '<div class="profile"><b>② 從側面看　燈要多高？</b><svg role="img" aria-label="'+shots[i][1]+'側視燈位" viewBox="0 0 360 235">'+s+'</svg>'+notes.join('')+'</div>'
 }
-function diagram(i){
- const m=shots[i][0],floor=i===5;
- const line=(x,y,a,b,c='#79796a',w=2)=>'<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'"/>';
- const word=(x,y,t,c='#efe9d4')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'" font-size="13">'+t+'</text>';
- const dot=(x,y,c,r=8)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
- const block=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+c+'"/>';
- const cam=(x,y)=>block(x-11,y-7,22,14,'#faf7e2')+dot(x,y,'#33362c',4);
- let s=word(64,20,'俯視 · 下為前方','#efcf75')+word(270,20,shots[i][1]);
- if(m==='F'){
- s+=cam(170,202);
- for(let j=0;j<4;j++){let x=170,z=46+j*42;s+=dot(x,z,'#e9d497',11)+word(x,z+5,'0'+(j+2),'#13140f')}
- for(let j=0;j<2;j++){let x=64,z=157-j*110;s+=block(x-27,z,54,6,j?'#ffe695':'#84764b')+word(x,z+23,j?'遠區亮':'近區暗')}
- s+=word(266,211,'01 空景無人')
+// Plan-view bearings start at the line from the model to the camera.
+const cameraSettings=['','35 mm · 3 m','35 mm · 2.6 m','28 mm · 2.6 m','35 mm · 2.5 m','24 mm · 高約 2 m','35 mm · 2 m','28 mm · 2.6 m','35 mm · 3 m','50 mm · 2.4 m','28 mm · 3 m','28 mm · 2.6 m'];
+const rigs=[
+ [],[[-40,1.3]], [[-45,1,'傘'],[135,1.2]], [[-55,1]], [[-25,1.1]], [[-120,1.2]], [[-35,1]], [[-30,1.5]],
+ [[-35,1,'裸閃'],[40,1.3]], [[-15,1,'傘'],[135,1]], [[-35,1,'裸閃'],[40,1.5]], [[-45,1,'傘'],[120,0.8,'牆']]
+];
+function diagram(i,alt){
+ const text=(x,y,s,c='#f4efdf',size=15)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" font-weight="600">'+s+'</text>';
+ const line=(d,c='#787c68',attrs='')=>'<path fill="none" stroke="'+c+'" stroke-width="2" '+attrs+' d="'+d+'"/>';
+ const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+c+'"/>';
+ const model=(x,y,angle=0)=>'<g transform="translate('+x+' '+y+') rotate('+angle+')"><rect x="-25" y="-9" width="50" height="18" rx="9" fill="#b8ada0"/><circle r="15" fill="#292b29" stroke="#f5debc" stroke-width="2"/><path d="M-13 5 Q0 26 13 5 L3 8Z M-3 12L0 19L3 12" fill="#f5debc"/></g>';
+ const cam=(x,y)=>'<g transform="translate('+x+' '+y+')" fill="#faf6e4"><rect x="-20" y="-9" width="40" height="21" rx="4"/><path d="M-10 -9v-14h20v14Z"/><rect x="-13" y="-24" width="26" height="5" rx="2"/><circle cx="13" cy="-3" r="4" fill="#444638"/><rect x="-12" y="5" width="23" height="4" fill="#444638"/></g>';
+ let s=line('M12 26H388V284')+text(200,18,'背景牆','#cbc8ac',14);
+ if(!i){
+  s+=cam(200,315)+text(200,354,'相機固定 · 0° · 28 mm 起試');
+  s+=line('M151 56V257l-6 -10m6 10l6 -10','#edcf7c');
+  ['最遠約 5 m','中段約 3 m','近處約 2 m','特寫約 0.5 m'].forEach((d,k)=>{
+   const y=62+63*k;s+=model(200,y)+text(310,y+6,'0'+(k+2)+'  '+d);
+  });
+  s+=rect(26,51,92,8,'#ffde83')+text(72,84,'遠區 80%')+rect(26,205,92,8,'#85795c')+text(72,238,'近區 30%')+text(84,145,'01 先拍空景')+text(84,168,'兩燈關閉','#bebca3',14);
  }else{
- let tx=170,ty=100;
- s+=line(12,34,328,34)+cam(170,201);
- if(i===3)s+=block(198,60,35,55,'#635938')+word(215,92,'柱');
- if(i===2)s+=block(102,103,145,13,'#766342');
- if(i===7||i===11)s+=block(58,80,77,40,'#54564c')+word(96,104,'車');
- if(i===6)s+=block(210,33,55,23,'#575646')+word(237,50,'洞');
- if(i===4)s+=block(147,78,46,36,'#55533f');
- if(i===9)s+=line(119,34,119,112);
- if(i===8)s+=line(216,35,216,128);
- if(floor)s+=line(177,108,238,153,'#ada68d',12)+word(230,179,'相機在上方');
- function lamp(type,x,z,a=tx,b=ty){
- const c=colors[type],angle=Math.atan2(b-z,a-x),dx=14*Math.sin(angle),dy=14*Math.cos(angle);
- s+='<polygon points="'+x+','+z+' '+(a+dx)+','+(b-dy)+' '+(a-dx)+','+(b+dy)+'" fill="'+c+'" opacity=".19"/>'+line(x,z,a,b,c)+block(x-26,z-10,52,21,c)+word(x,z+5,type?m==='D'?'V1 裸':'V1 傘':'ML100R','#12150c');
+  const floor=i===5;
+  const cx=200,cy=138;
+  if(i===2)s+=rect(97,108,206,21,'#635939')+text(200,99,'矮牆');
+  if(i===3)s+=rect(244,79,57,74,'#615a40')+text(272,122,'柱');
+  if(i===4)s+=rect(166,98,68,50,'#635939')+text(200,89,'椅背');
+  if(i===6)s+=rect(182,27,56,42,'#47493b')+text(210,54,'洞口');
+  if(i===7||i===11)s+=rect(28,100,114,54,'#484942')+text(85,133,'購物車');
+  if(i===8)s+=line('M231 26V151','#b3a67a')+text(282,87,'側牆');
+  if(i===9)s+=line('M159 26V155','#b3a67a')+text(113,86,'牆角');
+  if(i===10||i===8)s+=line(i===8?'M215 121L231 92':'M215 121L282 27','#f2cf7d','stroke-dasharray="4 4"')+text(i===8?270:305,52,'牆影');
+  s+=line('M200 155V293','#adb09e','stroke-dasharray="5 6"');
+  if(floor)s+=line('M212 150L276 214','#d6c6ac','style="stroke-width:20;stroke-linecap:round"')+cam(247,176)+text(312,179,'正上方');
+  s+=model(cx,cy,floor?135:0)+text(200,105-(i===2||i===4?40:0),'模特');
+  for(const [angle,dist,shape] of rigs[i]){
+   const flash=shape==='傘'||shape==='裸閃',wall=shape==='牆',c=colors[flash?1:0];
+   const rad=angle*Math.PI/180,r=angle< -90||angle>90?115:130;
+   const dx=Math.sin(rad),dy=Math.cos(rad),x=cx+r*dx,y=cy+r*dy;
+   const end=r-30;
+   let icon=flash?(shape==='傘'?'M-22 -5Q0 -32 22 -5L0 -10Z M-6 0h12v10H-6Z':'M-10 -13h20v15h-20Z M-6 4h12v10h-12Z'):'M-19 -15H19L8 3H-8Z M-8 5H8V17H-8Z';
+   const beam=wall?85:end;
+   s+='<g transform="translate('+x+' '+y+') rotate('+(wall?90:-angle)+')"><path fill="'+c+'" opacity=".14" d="M-14 -13L-18 -'+beam+'H18L14 -13Z"/>'+line('M0 -15V-'+beam+'l-6 9m6 -9l6 9',c)+'<path fill="'+c+'" d="'+icon+'"/></g>';
+   const right=angle>0,tx=right?315:85,ty=y<135?y+49:Math.min(300,y+42);
+   const name=flash?'V1 '+(shape==='傘'?'白傘':shape):'ML100R';
+   const dir=(right?'右':'左')+(Math.abs(angle)>90?'後':'前');
+   s+=line('M'+x+' '+(y+19)+'L'+tx+' '+(ty-16),c)+rect(tx-72,ty-14,144,48,'#24271f')+text(tx,ty+2,name,c)+text(tx,ty+24,dir+Math.abs(angle)+'° · '+(wall?'距牆':'')+dist+' m',c,wall?13:15);
+  }
+  if(!floor)s+=cam(200,317);
+  s+=text(200,353,(floor?'相機垂直俯拍 90°':'相機 0°')+'　'+(alt||cameraSettings[i]),'#faf6e4',16);
  }
- if(m==='A'||m==='C'){
- const pos={1:[78,161,49],3:[48,141,46],4:[125,165,158],5:[60,63,144],6:[83,163,176],7:[120,170,44]}[i];
- lamp(0,pos[0],pos[1]);
- }else if(m==='D'){
- lamp(1,87,159);lamp(0,259,155);
- s+=line(181,ty-7,i===8?216:249,i===8?60:34,'#ffda80')+word(267,64,'投影');
- }else{
- lamp(1,i===9?135:70,164);
- lamp(0,265,69,m==='E'?295:170,m==='E'?34:ty+6)
- }
- s+=dot(tx,ty,'#fbf6df',10)+word(tx,ty+5,'人','#111');
- }
- return '<svg role="img" aria-label="'+shots[i][1]+('俯視燈位')+'" viewBox="0 0 340 222">'+s+'</svg>'
+ return '<svg role="img" aria-label="'+shots[i][1]+'俯視燈位" viewBox="0 0 400 372">'+s+'</svg><small>'+
+ (!i?'距離從相機起算。退不到 5 m 就用最遠可用位置。':(i===5?'以成片下方為 0°，從模特頭部量燈距。相機高度從地面起算。':'從模特位置往相機的連線為 0°，左右依攝影師看出去的方向。')+'燈距量到照射部位，白傘從傘面量。相機距離為橫幅試拍起點。')+'</small>'
 }
+const cuts={
+ 1:['鞋底細節','85 mm · 1.5 m','相機壓到鞋面高度，鞋放左側，右邊留出一隻鞋的位置。ML100R 沿用左前 40°，把光束下移到襪口。保留鞋底最黑的接觸影。'],
+ 3:['柱邊遠景','24 mm · 5 m','退到走廊，人物放在右側三分線。棚內退距有限時可改 20 mm，讓牆面多佔畫面。示意圖的縱深為想像；注意把燈和助理藏在柱後或畫外。'],
+ 4:['眼神大特寫','100 mm · 0.9 m','鏡頭升至眼高，對焦靠近鏡頭那隻眼睛。保留瀏海陰影，裁到鼻樑。鏡頭無法近拍就退後再裁切。'],
+ 7:['握把半身中景','50 mm · 2 m','機位抬到胸口，框進整雙手和車把。人看鏡頭，手指只輕輕扣住握把，避免指節反光過亮。'],
+ 9:['抱膝近景','85 mm · 1.5 m','蹲到眼睛高度，畫面留住臉頰與膝蓋交界、手指和一點牆面。對焦眼睛，留意膝蓋別比臉亮。']
+};
+function addCut(card,i){
+ const [title,lens,note]=cuts[i], cut=document.createElement('details');
+ cut.className='lighting';cut.id='cut'+i;
+ cut.innerHTML='<summary>加拍 '+num(i)+'　／　'+title+'</summary><div class="lightView"><div><a href="cut-'+i+'.png" target="_blank" rel="noopener"><img loading="lazy" alt="'+title+'" src="cut-'+i+'.png"></a><b>'+lens+'</b><p>'+note+'</p><small>AI 景別參考 · 沿用本組燈法。換機位後另拍空景。</small></div><div class="maps">'+diagram(i,lens)+'</div></div>';
+ addChecks(cut,'detail-'+i,title);card.append(cut)
+}
+
 function panel(i){
  const [m,t,goal,pos]=shots[i], [mode,ambient,flash,led]=modes[m];
  const p=document.createElement('details');
@@ -127,7 +152,7 @@ function panel(i){
  p.innerHTML='<summary>'+m+'　'+mode+'　／　燈位與光效</summary>'+
  '<div class="lightView"><div><a href="look-'+(i||11)+'.png" target="_blank" rel="noopener"><img loading="lazy" alt="'+t+'預期光效" src="look-'+(i||11)+'.png"></a><p><b>看光線　</b>'+goal+'</p><small>AI 光效示意 · 點圖放大</small></div>'+
  '<div class="maps">'+'<b>① 從上面看　燈放哪邊？</b>'+diagram(i)+elevation(i)+'</div></div>'+
- '<div class="tasks"><p><b>棚燈與曝光</b>'+ambient+'</p><p><b>朋友 A　／　V1</b>'+flash+'</p><p><b>朋友 B　／　ML100R</b>'+led+' '+pos+'</p></div>'+
+ '<div class="tasks"><p><b>棚燈與曝光</b>'+ambient+'</p><p><b>朋友 A　／　V1</b>'+(i===9?flash.replace('左前 45°','左前 15°'):flash)+'</p><p><b>朋友 B　／　ML100R</b>'+led+' '+pos+'</p></div>'+
  '<small>左右以攝影師為準，圖示不按比例。出力為試拍起點。拍空景時保持燈位、出力與曝光。</small>';
  if(i===11)addChecks(p,'red07','紅光購物車');
  return p
@@ -142,6 +167,7 @@ if(one('#stage')){
 }
 const cards=Array.from(document.querySelectorAll('article'));
 cards.forEach((a,i)=>a.append(panel(i+1)));
+for(const id of Object.keys(cuts))addCut(cards[id-1],Number(id));
 const extra=panel(11),ref=one('#ref');ref.before(extra);
 const route=document.createElement('div');route.id='route';
 route.innerHTML='<h2>依燈法開拍</h2><p>先清空走道拍五連拍，再開 ML100R。拍完低位光才裝白傘，紅光拍完再拆傘。</p>';
@@ -155,15 +181,19 @@ for(const [j,m] of [...'FACBED'].entries()){
  }
  route.append(row)
 }
+const angles=document.createElement('div');angles.className='step';angles.id='angles';angles.innerHTML='<b>景別加拍 · 由遠到近</b>';
+for(const k of [3,7,9,4,1]){
+ const a=document.createElement('a');a.href='#cut'+k;a.textContent=num(k)+' '+cuts[k][0];a.onclick=()=>one('#cut'+k).open=true;angles.append(a)
+}
+route.append(angles);
 const sort=document.createElement('button');route.append(sort);
 const anchor=one('nav');anchor.after(route);
-anchor.insertAdjacentHTML('afterbegin','<a href="#route">燈序</a>');
+anchor.insertAdjacentHTML('afterbegin','<a href="#route">燈序</a><a href="#angles">景別</a>');
 function reorder(grouped){
  for(const i of grouped?order.slice(1):[1,2,3,4,5,6,7,8,9,10,11]) ref.before(i===11?extra:cards[i-1]);
  sort.textContent=grouped?'目前依燈法排列 → 改按編號':'目前依編號排列 → 改按燈法';
  sort.onclick=()=>reorder(!grouped)
 }
 reorder(true);
-if(location.hash.startsWith('#light')){const panelNode=document.getElementById(location.hash.slice(1));if(panelNode){panelNode.open=true;panelNode.scrollIntoView()}}
+if(location.hash.startsWith('#light')||location.hash.startsWith('#cut')){const panelNode=document.getElementById(location.hash.slice(1));if(panelNode){panelNode.open=true;panelNode.scrollIntoView()}}
 })();
-
