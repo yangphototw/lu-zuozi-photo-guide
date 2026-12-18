@@ -1,13 +1,39 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171812"><title>她正在靠近你｜斗室五連拍</title>
 <style>
-*{box-sizing:border-box}body{background:#171812;color:#f5f0dc;font:16px/1.65 system-ui;margin:0 auto;padding:24px 5vw 64px;max-width:1100px}a,b,small{color:#eed37c;text-decoration:none}header{display:flex;justify-content:space-between}h1{font: bold clamp(32px,5vw,56px) serif;margin:26px 0 4px}h2{font: bold 23px serif;color:#eed37c}p{margin:6px 0 18px}main{display:grid;grid-template-columns:36% 1fr;gap:5%;margin:28px 0}#stage{height:min(58vh,495px);background:#090a07;display:grid;justify-items:center}#photo{height:100%;aspect-ratio:350/887;background:url(approach.png) center/507% 100%;max-width:100%}#stage img{width:100%;height:100%;object-fit:contain;min-height:0}button{font:inherit;cursor:pointer;background:#28291f;color:inherit;border:1px solid #555440;border-radius:6px;padding:9px 13px}#play,[aria-pressed=true]{background:#eed37c;color:#16170e}.row{display:flex;align-items:center;gap:12px;margin:10px 0}#now{font-variant-numeric:tabular-nums}section{border-top:1px solid #555440;padding-top:10px}aside{min-width:0}.shot{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border-top:1px solid #49483c;padding:11px 0}.shot p{font-size:15px;color:#ddd9c7;margin:2px 0}.shot input{width:22px;height:22px;accent-color:#eed37c}details{padding:12px 0}summary{color:#eed37c;cursor:pointer}input[type=file]{max-width:100%}#pic{grid-template-rows:minmax(0,1fr)}[hidden]{display:none!important}@media(max-width:720px){main{display:block}#stage{height:38vh}h1{margin-top:14px}.shot{gap:8px}body{padding-top:15px}.row{justify-content:center}} </style>
+*{box-sizing:border-box}body{background:#171812;color:#f5f0dc;font:16px/1.65 system-ui;margin:0 auto;padding:24px 5vw 64px;max-width:1100px}a,b,small{color:#eed37c;text-decoration:none}header{display:flex;justify-content:space-between}h1{font: bold clamp(32px,5vw,56px) serif;margin:26px 0 4px}h2{font: bold 23px serif;color:#eed37c}p{margin:6px 0 18px}main{display:grid;grid-template-columns:36% 1fr;gap:5%;margin:28px 0}#stage{height:min(58vh,495px);background:#090a07;display:grid;justify-items:center}#photo{height:100%;aspect-ratio:350/887;background:url(approach.png) center/507% 100%;max-width:100%}#stage img{width:100%;height:100%;object-fit:contain;min-height:0}button{font:inherit;cursor:pointer;background:#28291f;color:inherit;border:1px solid #555440;border-radius:6px;padding:9px 13px}#play,[aria-pressed=true]{background:#eed37c;color:#16170e}.row{display:flex;align-items:center;gap:12px;margin:10px 0}#now{font-variant-numeric:tabular-nums}section{border-top:1px solid #555440;padding-top:10px}aside{min-width:0}.shot{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border-top:1px solid #49483c;padding:11px 0}.shot p{font-size:15px;color:#ddd9c7;margin:2px 0}.shot input{width:22px;height:22px;accent-color:#eed37c}details{padding:12px 0}summary{color:#eed37c;cursor:pointer}input[type=file]{max-width:100%}#pic{grid-template-rows:minmax(0,1fr)}[hidden]{display:none!important}@media(max-width:720px){main{display:block}#stage{height:38vh}h1{margin-top:14px}.shot{gap:8px}body{padding-top:15px}.row{justify-content:center}} </style><style>
+.checks{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.checks label{display:flex;align-items:center;gap:7px;padding:6px 10px;min-height:44px;color:#f5f0dc;cursor:pointer;border:1px solid #77745b;border-radius:7px;font-size:16px}
+.checks input{width:21px;height:21px;accent-color:#eed37c;margin:0}
+.checks label:has(:checked){background:#37442a;border-color:#a5be77;color:#e0f1b6}
+.shot{grid-template-columns:auto minmax(0,1fr)}
+</style><script>
+function addChecks(parent,key,title,emptyOnly=false){
+ const group=document.createElement('div');
+ group.className='checks';
+ for(const kind of ['empty','model']){
+  const label=document.createElement('label'),box=document.createElement('input');
+  const text=kind==='empty'?'空景':emptyOnly?'模特（選填）':'模特';
+  box.type='checkbox';
+  box.setAttribute('aria-label',title+'・'+text);
+  const id=key+'-'+kind;
+  try{
+   const old=localStorage.getItem(key)==='1';
+   const saved=localStorage.getItem(id);
+   box.checked=saved===null?old&&(key.startsWith('lu-zuozi-')||(emptyOnly?kind==='empty':kind==='model')):saved==='1';
+  }catch{}
+  box.onchange=()=>{try{localStorage.setItem(id,box.checked?'1':'0')}catch{}};
+  label.append(box,text);group.append(label);
+ }
+ parent.append(group);
+}
+</script>
 <header><a href="./">← 路佐子拍攝手冊</a><small>斗室　／　05 FRAMES</small></header>
 <h1>她正在靠近你</h1><p>鏡頭不動。她每次出現，都比上一次更近。</p>
 <main><aside><div id="stage" style="grid-template-rows:minmax(0,1fr)"><div id="photo" role="img" aria-label="距離分鏡"></div><img hidden alt="本機試播"></div>
 <div class="row"><button id="play">▶ 循環試播</button><span id="now"></span></div>
 <small>AI 替身只示範距離與節奏，實拍沿用單腿造型。示意圖為窄幅，成片依輪播比例構圖。</small>
 <details><summary>換成自己的五張照片</summary><p>將照片依序命名 01～05，再一次選取五張 JPG 或 PNG。依檔名排序，僅在此裝置試播，不會上傳。</p><input type="file" accept="image/jpeg,image/png" multiple><p id="msg" role="status"></p><button id="reset">還原示意圖</button></details></aside>
-<div><b>一輪 5 秒　／　30 fps · 150 格</b><p>點編號看單張，拍完勾選右側方框。</p><div id="list"></div></div></main>
+<div><b>一輪 5 秒　／　30 fps · 150 格</b><p>點編號看單張，空景和模特分開勾選。第 1 張只需空景。</p><div id="list"></div></div></main>
 <section><h2>現場｜先試最近的全身照</h2><p>先在約兩公尺處試第 4 張。全片幅等效 28–35 mm 起試，直幅預留 4:5 裁切，確認頭頂和鞋底都留白，再往後找中、遠兩點。棚深有限就把腳架退到走廊。</p>
 <p>鎖定腳架、焦段、曝光、白平衡與燈板。模特每次站定才拍，眼神固定看鏡頭，不必跳。每次換距離重新對眼睛合焦，鎖焦後請人離開補空景，避免對焦時視角微變造成接縫。</p>
 <h2>後期｜讓她跳近，牆角不動</h2><p>第 2～4 張用各自空景遮掉左腿和鞋影，留住裙襬體積、右鞋底陰影。以燈板邊角和牆腳線套準，再一起裁切調色。五張直接硬切，關閉自動推拉、淡化和補幀。第 5 張直接切回空景。</p>
@@ -24,9 +50,9 @@ let files=[],i=0,timer;
 function stop(){clearTimeout(timer);timer=null;play.textContent='▶ 循環試播'}
 function show(k){i=k;pic.hidden=!!files.length;img.hidden=!files.length;if(files.length)img.src=files[i];else pic.style.backgroundPosition=(.35+24.825*i)+'% center';$('#now').textContent='0'+(i+1)+'　'+shots[i][1]+' 秒';document.querySelectorAll('.shot button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i))}
 shots.forEach(([name,s,note],k)=>{
-let row=document.createElement('div');row.className='shot';row.innerHTML='<button>0'+(k+1)+'</button><div><b>'+name+'</b>　'+s+' 秒 · '+Math.round(s*30)+' 格<p>'+note+'</p></div><input type="checkbox" aria-label="'+name+'已拍">';$('#list').append(row);
+let row=document.createElement('div');row.className='shot';row.innerHTML='<button>0'+(k+1)+'</button><div><b>'+name+'</b>　'+s+' 秒 · '+Math.round(s*30)+' 格<p>'+note+'</p></div>';$('#list').append(row);
 row.querySelector('button').onclick=()=>{stop();show(k)};
-const box=row.querySelector('input'),key='approach-'+k;try{box.checked=localStorage.getItem(key)==='1'}catch{}box.onchange=()=>{try{localStorage.setItem(key,box.checked?'1':'0')}catch{}}});
+addChecks(row.querySelector('div'),'approach-'+k,name,k===0);});
 function tick(k){show(k);timer=setTimeout(()=>tick((k+1)%5),shots[k][1]*1000)}
 play.onclick=()=>{if(timer)return stop();play.textContent='Ⅱ 暫停';tick(0)};
 const picker=$('input[type=file]');
