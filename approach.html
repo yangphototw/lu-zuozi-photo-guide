@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171812"><title>她正在靠近你｜斗室五連拍</title>
+<style>
+*{box-sizing:border-box}body{background:#171812;color:#f5f0dc;font:16px/1.65 system-ui;margin:0 auto;padding:24px 5vw 64px;max-width:1100px}a,b,small{color:#eed37c;text-decoration:none}header{display:flex;justify-content:space-between}h1{font: bold clamp(32px,5vw,56px) serif;margin:26px 0 4px}h2{font: bold 23px serif;color:#eed37c}p{margin:6px 0 18px}main{display:grid;grid-template-columns:36% 1fr;gap:5%;margin:28px 0}#stage{height:min(58vh,495px);background:#090a07;display:grid;justify-items:center}#photo{height:100%;aspect-ratio:350/887;background:url(approach.png) center/507% 100%;max-width:100%}#stage img{width:100%;height:100%;object-fit:contain;min-height:0}button{font:inherit;cursor:pointer;background:#28291f;color:inherit;border:1px solid #555440;border-radius:6px;padding:9px 13px}#play,[aria-pressed=true]{background:#eed37c;color:#16170e}.row{display:flex;align-items:center;gap:12px;margin:10px 0}#now{font-variant-numeric:tabular-nums}section{border-top:1px solid #555440;padding-top:10px}aside{min-width:0}.shot{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border-top:1px solid #49483c;padding:11px 0}.shot p{font-size:15px;color:#ddd9c7;margin:2px 0}.shot input{width:22px;height:22px;accent-color:#eed37c}details{padding:12px 0}summary{color:#eed37c;cursor:pointer}input[type=file]{max-width:100%}#pic{grid-template-rows:minmax(0,1fr)}[hidden]{display:none!important}@media(max-width:720px){main{display:block}#stage{height:38vh}h1{margin-top:14px}.shot{gap:8px}body{padding-top:15px}.row{justify-content:center}} </style>
+<header><a href="./">← 路佐子拍攝手冊</a><small>斗室　／　05 FRAMES</small></header>
+<h1>她正在靠近你</h1><p>鏡頭不動。她每次出現，都比上一次更近。</p>
+<main><aside><div id="stage" style="grid-template-rows:minmax(0,1fr)"><div id="photo" role="img" aria-label="距離分鏡"></div><img hidden alt="本機試播"></div>
+<div class="row"><button id="play">▶ 循環試播</button><span id="now"></span></div>
+<small>AI 替身只示範距離與節奏，實拍沿用單腿造型。示意圖為窄幅，成片依輪播比例構圖。</small>
+<details><summary>換成自己的五張照片</summary><p>將照片依序命名 01～05，再一次選取五張 JPG 或 PNG。依檔名排序，僅在此裝置試播，不會上傳。</p><input type="file" accept="image/jpeg,image/png" multiple><p id="msg" role="status"></p><button id="reset">還原示意圖</button></details></aside>
+<div><b>一輪 5 秒　／　30 fps · 150 格</b><p>點編號看單張，拍完勾選右側方框。</p><div id="list"></div></div></main>
+<section><h2>現場｜先試最近的全身照</h2><p>先在約兩公尺處試第 4 張。全片幅等效 28–35 mm 起試，直幅預留 4:5 裁切，確認頭頂和鞋底都留白，再往後找中、遠兩點。棚深有限就把腳架退到走廊。</p>
+<p>鎖定腳架、焦段、曝光、白平衡與燈板。模特每次站定才拍，眼神固定看鏡頭，不必跳。每次換距離重新對眼睛合焦，鎖焦後請人離開補空景，避免對焦時視角微變造成接縫。</p>
+<h2>後期｜讓她跳近，牆角不動</h2><p>第 2～4 張用各自空景遮掉左腿和鞋影，留住裙襬體積、右鞋底陰影。以燈板邊角和牆腳線套準，再一起裁切調色。五張直接硬切，關閉自動推拉、淡化和補幀。第 5 張直接切回空景。</p>
+<h2>IG 輪播｜把五張放在同一格</h2><p>剪輯時依上表設定停留時間。建議直幅 1080 × 1350，或跟同組照片等比例。將整段重複兩次，輸出一支 10 秒 H.264 MP4，和其他照片一起選入輪播。網頁只供試播，兩輪已剪進影片，不必依賴播放器循環。</p></section>
+<script>
+const shots=[
+['空走廊',1.6,'先讓觀眾看清空間。移開包包、腳架袋和工作人員，等燈光穩定。'],
+['走廊最遠處',1.2,'站在最遠可用位置，雙手垂下。讓裙襬下的空隙落在亮牆前。'],
+['走廊中間',0.9,'沿同一條中線前進，保持頭部角度。右腳承重，左腳尖側點。'],
+['鏡頭前約兩公尺',0.6,'讓人第一次看清只有一隻鞋。兩腿不要相疊，鞋影也盡量分開。'],
+['臉部特寫',0.7,'模特走近，重新對焦眼睛。若鏡頭太近造成變形，退一點拍再裁切。']];
+const $=s=>document.querySelector(s),pic=$('#photo'),img=$('#stage img'),play=$('#play');
+let files=[],i=0,timer;
+function stop(){clearTimeout(timer);timer=null;play.textContent='▶ 循環試播'}
+function show(k){i=k;pic.hidden=!!files.length;img.hidden=!files.length;if(files.length)img.src=files[i];else pic.style.backgroundPosition=(.35+24.825*i)+'% center';$('#now').textContent='0'+(i+1)+'　'+shots[i][1]+' 秒';document.querySelectorAll('.shot button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i))}
+shots.forEach(([name,s,note],k)=>{
+let row=document.createElement('div');row.className='shot';row.innerHTML='<button>0'+(k+1)+'</button><div><b>'+name+'</b>　'+s+' 秒 · '+Math.round(s*30)+' 格<p>'+note+'</p></div><input type="checkbox" aria-label="'+name+'已拍">';$('#list').append(row);
+row.querySelector('button').onclick=()=>{stop();show(k)};
+const box=row.querySelector('input'),key='approach-'+k;try{box.checked=localStorage.getItem(key)==='1'}catch{}box.onchange=()=>{try{localStorage.setItem(key,box.checked?'1':'0')}catch{}}});
+function tick(k){show(k);timer=setTimeout(()=>tick((k+1)%5),shots[k][1]*1000)}
+play.onclick=()=>{if(timer)return stop();play.textContent='Ⅱ 暫停';tick(0)};
+const picker=$('input[type=file]');
+function clear(){stop();img.removeAttribute('src');files.forEach(f=>URL.revokeObjectURL(f));files=[];picker.value='';$('#msg').textContent='';show(0)}
+picker.onchange=()=>{let a=[...picker.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));if(a.length!==5)return $('#msg').textContent='請一次選五張照片。';clear();files=a.map(f=>URL.createObjectURL(f));$('#msg').textContent=a.map(f=>f.name).join(' → ');show(0)};
+img.onerror=()=>$('#msg').textContent='照片讀取失敗，請換成 JPG 或 PNG。';
+$('#reset').onclick=clear;show(0);
+</script></html>
