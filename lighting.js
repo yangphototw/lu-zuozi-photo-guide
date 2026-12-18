@@ -138,11 +138,11 @@ const cuts={
  7:['握把半身中景','50 mm · 2 m','機位抬到胸口，框進整雙手和車把。人看鏡頭，手指只輕輕扣住握把，避免指節反光過亮。'],
  9:['抱膝近景','85 mm · 1.5 m','蹲到眼睛高度，畫面留住臉頰與膝蓋交界、手指和一點牆面。對焦眼睛，留意膝蓋別比臉亮。']
 };
-function addCut(card,i){
+function addCut(i){
  const [title,lens,note]=cuts[i], cut=document.createElement('details');
  cut.className='lighting';cut.id='cut'+i;
  cut.innerHTML='<summary>加拍 '+num(i)+'　／　'+title+'</summary><div class="lightView"><div><a href="cut-'+i+'.png" target="_blank" rel="noopener"><img loading="lazy" alt="'+title+'" src="cut-'+i+'.png"></a><b>'+lens+'</b><p>'+note+'</p><small>AI 景別參考 · 沿用本組燈法。換機位後另拍空景。</small></div><div class="maps">'+diagram(i,lens)+'</div></div>';
- addChecks(cut,'detail-'+i,title);card.append(cut)
+ addChecks(cut,'detail-'+i,title);return cut
 }
 
 function panel(i){
@@ -158,42 +158,111 @@ function panel(i){
  return p
 }
 if(one('#stage')){
- const p=panel(0);one('main').after(p);p.open=true;
+ const p=panel(0);one('main').after(p);p.open=false;
  const btn=document.createElement('button');btn.textContent='試播暗場光效';let dark=false;
  btn.onclick=()=>{dark=!dark;one('#photo').style.backgroundImage='url('+(dark?'look-11':'approach')+'.png)';btn.textContent=dark?'切回原光':'試播暗場光效'};
  one('#stage').parentElement.querySelector('.row').after(btn);
  const disable=()=>{btn.hidden=one('#photo').hidden};new MutationObserver(disable).observe(one('#photo'),{attributes:true,attributeFilter:['hidden']});
  return
 }
-const cards=Array.from(document.querySelectorAll('article'));
-cards.forEach((a,i)=>a.append(panel(i+1)));
-for(const id of Object.keys(cuts))addCut(cards[id-1],Number(id));
-const extra=panel(11),ref=one('#ref');ref.before(extra);
-const route=document.createElement('div');route.id='route';
-route.innerHTML='<h2>依燈法開拍</h2><p>先清空走道拍五連拍，再開 ML100R。拍完低位光才裝白傘，紅光拍完再拆傘。</p>';
-for(const [j,m] of [...'FACBED'].entries()){
- const row=document.createElement('div');row.className='step';
- row.innerHTML='<b>'+num(j+1)+'　'+m+' · '+modes[m][0]+'</b>';
- for(const i of order.filter(k=>shots[k][0]===m)){
-  const link=document.createElement('a');link.href=i?'#light'+i:'approach.html';link.textContent=(i===11?'07＋':i?num(i)+' ':'')+shots[i][1];
-  if(i)link.onclick=()=>one('#light'+i).open=true;
-  row.append(link)
+const cards=Array.from(document.querySelectorAll('article')),pick=one('#pick'),sort=one('#sort'),ref=one('#ref');
+const items=new Map();
+let chosenView=1;
+function setup(i,isCut=false){
+ const bonus=i===11, key=isCut?'cut'+i:bonus?'light11':'s'+(i-1);
+ const mode=shots[i][0],title=isCut?cuts[i][0]:shots[i][1];
+ const label=(bonus?'07紅光':num(i)+(isCut?'＋':''))+' '+title;
+ const a=bonus||isCut?document.createElement('article'):cards[i-1];
+ const info=panel(i), lightID='light'+i;
+ const extra=isCut?addCut(i):null;
+ const q=s=>a.querySelector(s);
+ if(bonus||isCut){
+  a.id=key;a.innerHTML='<figure></figure><section><small></small><h2></h2><p></p></section>';
+  q('h2').textContent=title;q('small').textContent=isCut?cuts[i][1]:'28 mm · 2.6 m';
+  q('p').textContent=isCut?cuts[i][2]:shots[i][2];
+  q('section').append((extra||info).querySelector('.checks'));
+  ref.before(a);info.removeAttribute('id');
+  if(isCut)info.querySelector('.maps').replaceWith(extra.querySelector('.maps'));
  }
- route.append(row)
+ const section=q('section'),fig=q('figure'),checks=q('.checks');
+ const meta=q('small'),heading=q('h2');
+ meta.textContent=meta.textContent.split(/[／/]/).pop().trim();
+ heading.innerHTML='<span>'+label.split(' ')[0]+'</span> '+title;
+ const lead=document.createElement('div');lead.className='lead';lead.append(heading,meta);
+ a.prepend(lead);section.prepend(checks);
+ const first=q('p');if(first.querySelector('b'))first.querySelector('b').remove();
+ const post=section.querySelectorAll('p')[1];
+ if(post){
+  const d=document.createElement('details');d.innerHTML='<summary>後期提醒</summary>';
+  post.querySelector('b').remove();d.append(post);section.append(d);
+ }
+ info.querySelector('summary').textContent='燈位圖 · '+mode+' '+modes[mode][0];
+ const demo=info.querySelector('.lightView>div'),img=demo.querySelector('a');
+ if(isCut)fig.append(extra.querySelector('a'));else fig.append(img);
+ demo.querySelector('small').remove();
+ const original=q('figure svg');
+ if(original){
+  const tabs=document.createElement('div');tabs.className='tabs';
+  const legend=document.createElement('small');legend.className='key';legend.innerHTML='白線　左腿位置　 <em>紅線　投影</em>';
+  fig.append(tabs,legend);
+  const show=v=>{
+   chosenView=v;a.classList.toggle('on',v===1);original.hidden=v===2;original.style.display=v===2?'none':'block';img.hidden=v!==2;legend.hidden=v!==1;
+   [...tabs.children].forEach((b,j)=>b.setAttribute('aria-pressed',v===j))
+  };
+  ['原圖','腳位','光效'].forEach((name,j)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(j);tabs.append(b)});
+  show(1);a.show=show
+ }
+ section.insertBefore(info,post?section.querySelector('details'):null);
+ a.hidden=true;items.set(key,{a,i,label,mode,info,checks})
 }
-const angles=document.createElement('div');angles.className='step';angles.id='angles';angles.innerHTML='<b>景別加拍 · 由遠到近</b>';
-for(const k of [3,7,9,4,1]){
- const a=document.createElement('a');a.href='#cut'+k;a.textContent=num(k)+' '+cuts[k][0];a.onclick=()=>one('#cut'+k).open=true;angles.append(a)
+for(let i=1;i<=11;i++){setup(i);if(cuts[i])setup(i,true)}
+let keys,current;
+function done(item){return !item.checks.querySelector('input:not(:checked)')}
+function update(){
+ let n=0;
+ for(const opt of pick.options){
+  const item=items.get(opt.value),complete=done(item);
+  if(complete)n++;
+  opt.textContent=(complete?'✓ ':'')+item.label
+ }
+ one('#progress').textContent=n+' / '+keys.length+' 組完成';
 }
-route.append(angles);
-const sort=document.createElement('button');route.append(sort);
-const anchor=one('nav');anchor.after(route);
-anchor.insertAdjacentHTML('afterbegin','<a href="#route">燈序</a><a href="#angles">景別</a>');
-function reorder(grouped){
- for(const i of grouped?order.slice(1):[1,2,3,4,5,6,7,8,9,10,11]) ref.before(i===11?extra:cards[i-1]);
- sort.textContent=grouped?'目前依燈法排列 → 改按編號':'目前依編號排列 → 改按燈法';
- sort.onclick=()=>reorder(!grouped)
+function arrange(){
+ const ids=sort.value==='number'?[1,2,3,4,5,6,7,11,8,9,10]:order.slice(1);
+ keys=ids.flatMap(i=>[...items.keys()].filter(k=>items.get(k).i===i));
+ pick.replaceChildren();
+ let parent=pick,last;
+ for(const k of keys){
+  const item=items.get(k);
+  if(sort.value==='light'&&last!==item.mode){
+   last=item.mode;parent=document.createElement('optgroup');parent.label=last+' · '+modes[last][0];pick.append(parent)
+  }
+  parent.append(new Option(item.label,k))
+ }
+ update();if(current)pick.value=current;
 }
-reorder(true);
-if(location.hash.startsWith('#light')||location.hash.startsWith('#cut')){const panelNode=document.getElementById(location.hash.slice(1));if(panelNode){panelNode.open=true;panelNode.scrollIntoView()}}
+function display(key,open=false){
+ if(!items.has(key))key=keys[0];
+ current=key;pick.value=key;
+ for(const [k,{a}] of items)a.hidden=k!==key;
+ const item=items.get(key);item.a.show?.(chosenView);if(open)item.info.open=true;
+ one('#prev').disabled=key===keys[0];one('#next').disabled=key===keys.at(-1);
+ ref.open=false;window.scrollTo(0,0);
+ if(open) item.info.scrollIntoView({block:'start'});
+}
+function go(k){if(k){display(k);try{history.replaceState(null,'',location.href.split('#')[0]+'#'+k)}catch{}}}
+function restore(){
+ const hash=location.hash.slice(1),id=Number(hash.slice(5));
+ const light=hash.startsWith('light')&&id>0&&id<=11;
+ display(light&&id!==11?'s'+(id-1):hash==='angles'?'cut3':hash,light);
+ if(hash==='ref'){ref.open=true;ref.scrollIntoView()}
+}
+sort.onchange=()=>{arrange();display(current);try{localStorage.setItem('guide-sort',sort.value)}catch{}};
+try{if(localStorage.getItem('guide-sort')==='number')sort.value='number'}catch{}
+one('#prev').onclick=()=>go(keys[keys.indexOf(current)-1]);
+one('#next').onclick=()=>go(keys[keys.indexOf(current)+1]);
+pick.onchange=()=>go(pick.value);
+document.addEventListener('change',e=>{if(e.target.type==='checkbox')update()});
+window.addEventListener('hashchange',restore);
+arrange();restore();
 })();
